@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Local LLM code review for PyTorch: what two small models caught</title>
+<meta name="description" content="Paratiritis runs two Ollama models on an 8 GB laptop GPU to review PyTorch changes. They caught 6 or 7 of 8 planted bugs, then raised nine false alarms on working code.">
+<meta name="author" content="Bhargavaram Krishnapur">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://codex-crusader.github.io/writing/local-llm-code-review-pytorch/">
+<meta name="theme-color" content="#0A0806">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-96x96.png" type="image/png" sizes="96x96">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="alternate" type="application/rss+xml" title="The Chronicles" href="https://codex-crusader.github.io/writing/feed.xml">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Bhargavaram Krishnapur">
+<meta property="og:title" content="Local LLM code review for PyTorch: what two small models caught">
+<meta property="og:description" content="Paratiritis runs two Ollama models on an 8 GB laptop GPU to review PyTorch changes. They caught 6 or 7 of 8 planted bugs, then raised nine false alarms on working code.">
+<meta property="og:url" content="https://codex-crusader.github.io/writing/local-llm-code-review-pytorch/">
+<meta property="og:image" content="https://codex-crusader.github.io/writing/og/local-llm-code-review-pytorch.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Two small AIs review my training code. They are wrong a lot.">
+<meta property="og:locale" content="en_IN">
+<meta property="article:published_time" content="2026-12-02T14:30:00+05:30">
+<meta property="article:modified_time" content="2026-12-02T14:30:00+05:30">
+<meta property="article:author" content="https://codex-crusader.github.io/">
+<meta property="article:section" content="Machine learning">
+<meta property="article:tag" content="PyTorch"><meta property="article:tag" content="code review"><meta property="article:tag" content="local LLM"><meta property="article:tag" content="Ollama"><meta property="article:tag" content="machine learning">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Local LLM code review for PyTorch: what two small models caught">
+<meta name="twitter:description" content="Paratiritis runs two Ollama models on an 8 GB laptop GPU to review PyTorch changes. They caught 6 or 7 of 8 planted bugs, then raised nine false alarms on working code.">
+<meta name="twitter:image" content="https://codex-crusader.github.io/writing/og/local-llm-code-review-pytorch.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap">
+<link rel="stylesheet" href="../blog.css">
+<link rel="preload" as="image" href="../../art/stage/island-of-the-dead.webp">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BlogPosting", "@id": "https://codex-crusader.github.io/writing/local-llm-code-review-pytorch/#post", "headline": "Two small AIs review my training code. They are wrong a lot.", "name": "Local LLM code review for PyTorch: what two small models caught", "description": "Paratiritis runs two Ollama models on an 8 GB laptop GPU to review PyTorch changes. They caught 6 or 7 of 8 planted bugs, then raised nine false alarms on working code.", "url": "https://codex-crusader.github.io/writing/local-llm-code-review-pytorch/", "mainEntityOfPage": "https://codex-crusader.github.io/writing/local-llm-code-review-pytorch/", "image": ["https://codex-crusader.github.io/writing/og/local-llm-code-review-pytorch.jpg", "https://codex-crusader.github.io/writing/img/paratiritis-dashboard.webp"], "datePublished": "2026-12-02T14:30:00+05:30", "dateModified": "2026-12-02T14:30:00+05:30", "author": {"@type": "Person", "@id": "https://codex-crusader.github.io/#person", "name": "Bhargavaram Krishnapur", "url": "https://codex-crusader.github.io/"}, "publisher": {"@type": "Person", "@id": "https://codex-crusader.github.io/#person", "name": "Bhargavaram Krishnapur", "url": "https://codex-crusader.github.io/"}, "inLanguage": "en", "wordCount": 1139, "keywords": "local LLM, code review, PyTorch, Ollama, qwen3.5, deepseek-r1, machine learning, silent training bugs, 8 GB VRAM", "articleSection": "Machine learning", "isPartOf": {"@type": "Blog", "@id": "https://codex-crusader.github.io/writing/#blog", "name": "The Chronicles", "url": "https://codex-crusader.github.io/writing/"}, "about": [{"@type": "SoftwareSourceCode", "name": "Paratiritis", "programmingLanguage": ["Python", "Shell"], "description": "A local reviewer for PyTorch training code that runs two Ollama models on one laptop GPU."}]}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Bhargavaram Krishnapur", "item": "https://codex-crusader.github.io/"}, {"@type": "ListItem", "position": 2, "name": "The Chronicles", "item": "https://codex-crusader.github.io/writing/"}, {"@type": "ListItem", "position": 3, "name": "Two small AIs review my training code. They are wrong a lot.", "item": "https://codex-crusader.github.io/writing/local-llm-code-review-pytorch/"}]}]}</script>
+<script data-goatcounter="https://codex-crusader.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" aria-hidden="true"><b></b></div>
+<header class="bar">
+  <a class="sigil" href="../../" aria-label="Bhargavaram Krishnapur, home"><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M22 2 42 22 22 42 2 22Z" fill="rgba(20,15,10,.8)" stroke="#D6A553" stroke-width="1.5"/><path d="M22 7 37 22 22 37 7 22Z" fill="none" stroke="#D6A553" stroke-width=".8" opacity=".6"/></svg><b>BK</b></a>
+  <nav aria-label="Site">
+    <a href="../../">Home</a>
+    <a class="opt" href="../../#work">Projects</a>
+    <a href="../" aria-current="page">Chronicles</a>
+    <a class="opt" href="../../#about">About</a>
+    <a href="../../#contact">Contact</a>
+  </nav>
+</header>
+<main id="main">
+<article>
+  <header class="hero">
+    <div class="bg" aria-hidden="true"><img src="../../art/stage/island-of-the-dead.webp" alt="" width="2000" height="1229" fetchpriority="high"></div>
+    <canvas aria-hidden="true"></canvas>
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="../../">Home</a><span aria-hidden="true">/</span><a href="../">Chronicles</a></nav>
+      <h1>Two small AIs review my training code. They are wrong a lot.</h1>
+      <p class="dek">They caught 6 or 7 of 8 bugs I planted on purpose. Then I gave them code that worked.</p>
+      <p class="meta"><span>By <a href="../../#about">Bhargavaram Krishnapur</a></span><time datetime="2026-12-02T14:30:00+05:30">2 December 2026</time><span>6 min read</span><a class="tag" href="../?tag=Machine learning">Machine learning</a></p>
+    </div>
+    <p class="painting-credit">Painting: Arnold Böcklin, <a href="https://www.metmuseum.org/art/collection/search/435683">Island of the Dead</a>, 1880. The Metropolitan Museum of Art, CC0.</p>
+  </header>
+  <div class="wrap article-grid">
+    <div class="prose">
+<h2 id="a-bug-that-does-not-crash">A bug that does not crash</h2>
+<p>A normal bug stops the program. A bug in training code often lets it run. The loss goes down, the graphics card gets warm, and hours later you have a bad model and no error message. I once had a basketball model that <a href="../data-leakage-basketball-model/">scored 0.97 because it was cheating</a>. Nothing crashed there either.</p>
+<p>So I built a reviewer that reads my changes before I commit them. It is called Paratiritis, from the Greek word for observer. It runs two AI models on my own laptop, so no code leaves the machine and a review costs no API money. It is private for now, so this post has no download link. It has the results, including the bad ones.</p>
+<h2 id="two-models-one-at-a-time">Two models, one at a time</h2>
+<p>My laptop has an RTX 4060 with 8 GB of video memory. One model of this size nearly fills it, so the two take turns. The first one reads the change and leaves. Then the second one loads.</p>
+<figure class="fig rv"><div class="frame plain"><ol class="steps"><li><b>1. The change</b><span>The changed functions, with line numbers</span></li><li><b>2. Scanner</b><span>qwen3.5:9b, about 14 s, peak 6.7 GB</span></li><li><b>3. Reasoner</b><span>deepseek-r1:8b, about 86 s, peak 7.3 GB</span></li><li class="key"><b>4. Filter</b><span>Drop any warning about a line I did not change</span></li></ol></div><figcaption>One full review. The times are from the three runs in this post. The memory peaks are from earlier tests.</figcaption></figure>
+<p>The scanner looks for settings that are ignored, parts of the model that are frozen by mistake, and wasted work. The reasoner looks at the math. Taking turns on one card is <a href="../rust-local-ai-memory-management/">the same memory juggling</a> I wrote about last month.</p>
+<p>The first version was slow. Ollama had quietly put about an eighth of the scanner on the CPU, and one pass took 96 seconds. Forcing every layer onto the graphics card cut it to 13.</p>
+<h2 id="eight-bugs-on-purpose">Eight bugs on purpose</h2>
+<p>To test it, I took a small script that trains an image model and broke it in eight ways. Then I ran the full review three times, because these models do not always give the same answer twice.</p>
+<figure class="fig rv"><div class="frame plain"><ol class="steps"><li><b>The whole model is frozen</b><span>caught in 3 of 3</span></li><li><b>Images shrunk from 1024 to 512 pixels</b><span>caught in 3 of 3</span></li><li><b>Data loading workers set to 0</b><span>caught in 3 of 3</span></li><li><b>Learning rate fixed at ten times the setting</b><span>caught in 3 of 3</span></li><li><b>Text encoded again at every step</b><span>caught in 3 of 3</span></li><li><b>Loss added up, where it was averaged</b><span>caught in 3 of 3</span></li><li><b>Loss no longer divided by the accumulation steps</b><span>caught in 2 of 3</span></li><li class="key"><b>Loss copied to the CPU and printed at every step</b><span>caught in 0 of 3</span></li></ol></div><figcaption>The eight planted bugs, and how many of the three runs caught each one.</figcaption></figure>
+<p>That is 6, 7 and 7 out of 8. It looks good, so here is why you should not trust it too much. I tuned the tool on this same kind of test, and the project rules I gave it describe some of these bugs. Earlier runs, while I was still tuning, found 4 to 7.</p>
+<p>Also, the first bug was never silent. With the whole model frozen, PyTorch stops with "optimizer got an empty parameter list" before training starts.</p>
+<figure class="fig rv"><div class="frame"><button class="zoom" type="button" aria-label="Enlarge image"><img src="../../writing/img/paratiritis-dashboard.webp" alt="The Paratiritis dashboard: a list of four audits of train.py on the left, and the open audit on the right, with the six findings of the scanner and the start of the second model's reasoning." width="1280" height="860" loading="lazy" decoding="async"></button></div><figcaption>The real runs in the dashboard. It counts warnings, not bugs: one warning can cover two bugs, and one bug can get two warnings. The bottom strip is the blocked commit from later in this post.</figcaption></figure>
+<h2 id="the-slow-model-barely-helped">The slow model barely helped</h2>
+<p>I expected the reasoner to be the clever one. It used 86 of the 103 seconds in each run. In all three runs it thought until it hit its limit of 3,072 tokens, about 13,000 characters of notes, and still had no answer. So the script does something a bit rude: it hands the model its own unfinished notes and asks for the answer now.</p>
+<p>With a higher limit it was worse. On an earlier test it went past 6,000 tokens and never answered. Here it agreed with the scanner on one bug in the first run and one in the second. In the third it spelled out the missing division. The fast model found almost everything else in 14 seconds.</p>
+<p class="lead-quote">The model that thinks longest is the one I have to interrupt.</p>
+<h2 id="then-i-gave-it-working-code">Then I gave it working code</h2>
+<p>Planted bugs are easy. Next it got a whole object detection notebook that already worked. Over two runs it raised nine warnings. All nine were checked against the code. None was real.</p>
+<p>One said to leave training mode while measuring the validation loss. That is usually good advice. But the detection models in torchvision only return a loss in training mode, so following it would have broken the notebook. Another wanted box positions between 0 and 1, when Faster R-CNN expects pixels.</p>
+<p>Both warnings sound right. That is the trouble with a small model: it knows the general rule and misses the exception. Reviewing a whole file that works is mostly noise, so its main job is small changes.</p>
+<h2 id="rules-i-did-not-leave-to-the-ai">Rules I did not leave to the AI</h2>
+<p>Most of the useful work was plain code around the models:</p>
+<ul>
+<li>A warning about a line I did not touch is thrown away. The prompt asked for that too, but the models kept doing it.</li>
+<li>A vague paragraph with no file and line number does not count. It cannot block a commit.</li>
+<li>If Ollama is off, the commit goes ahead. A reviewer that is asleep should not stop my work.</li>
+<li>The checks that can be exact do not use AI at all. A separate script runs one real training step and fails if a part that must learn gets no gradient.</li>
+</ul>
+<h2 id="it-blocked-me-anyway">It blocked me anyway</h2>
+<p>I use an AI coding assistant, and in the projects where I turn this on, the reviewer checks its commits too. During the runs for this post, it stopped one. That commit was clean. But this check runs before the assistant's command does, and at that moment the planted bugs were still sitting in the folder, so it read those.</p>
+<p>It named six of them, in a file that commit did not touch. That is a choice I made: I would rather have it read too much than too little. The clean file went back, the commit ran again, and it passed.</p>
+<h2 id="would-i-trust-it">Would I trust it?</h2>
+<p>As a second reader, yes. It costs no API money, it keeps the code on my laptop, and it caught nearly all the careless mistakes I planted. As a judge, no. A clean result from it is weak proof, and every warning needs a person who reads the line.</p>
+<p>If you build one, start with the small fast model, show it only what changed, and let normal code decide what counts. Then test it on code that works. That is the test that hurts.</p>
+    </div>
+    <aside class="toc" aria-label="In this chronicle">
+      <h2>In this chronicle</h2>
+      <ol><li><a href="#a-bug-that-does-not-crash">A bug that does not crash</a></li><li><a href="#two-models-one-at-a-time">Two models, one at a time</a></li><li><a href="#eight-bugs-on-purpose">Eight bugs on purpose</a></li><li><a href="#the-slow-model-barely-helped">The slow model barely helped</a></li><li><a href="#then-i-gave-it-working-code">Then I gave it working code</a></li><li><a href="#rules-i-did-not-leave-to-the-ai">Rules I did not leave to the AI</a></li><li><a href="#it-blocked-me-anyway">It blocked me anyway</a></li><li><a href="#would-i-trust-it">Would I trust it?</a></li></ol>
+      <div class="share"><button class="btn" type="button" data-copy-link="https://codex-crusader.github.io/writing/local-llm-code-review-pytorch/">Copy link</button><a class="btn" href="../">All chronicles</a></div>
+    </aside>
+  </div>
+  <div class="wrap"><div class="endmatter">
+    <section class="panel rv" aria-labelledby="work-h"><h2 id="work-h">The work this is about</h2><ul class="work-list"><li><img src="../../art/relics/savoyard-helmet.webp" alt="" width="64" height="64" loading="lazy"><div><b>Paratiritis</b><span>A local reviewer for PyTorch training code. Two Ollama models take turns on one laptop GPU. Python and Bash. The code is private for now.</span></div></li></ul></section>
+    <section class="panel author rv" aria-label="About the author">
+      <img src="../../photos/at-vijaybhoomi-university.webp" alt="Bhargavaram Krishnapur" width="88" height="88" loading="lazy">
+      <div><b>Bhargavaram Krishnapur</b><p>Computer science student at Vijaybhoomi University and founder of The Pulse Engine. I build local-first, open-source tools. <a href="../../">See the portfolio</a> or <a href="https://github.com/Codex-Crusader">GitHub</a>.</p><p class="reach">Want to talk about this post? Email <a href="mailto:bhargavaramkrishnapur@gmail.com">bhargavaramkrishnapur@<wbr>gmail.com</a> or open the <a href="../../bhargavaram-krishnapur-resume.pdf" target="_blank" rel="noopener">résumé (PDF)</a>.</p></div>
+    </section>
+  </div></div>
+</article>
+<section class="wrap section" aria-labelledby="next-h">
+  <div class="section-head"><h2 id="next-h">Read next</h2><a class="btn" href="../">All chronicles</a></div>
+  <div class="cards two">
+<article class="card rv" data-tags="Software engineering">
+  <div class="thumb"><img src="../../writing/img/unstrung-memory-panel.webp" alt="" width="960" height="663" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <p class="meta"><time datetime="2026-11-03T16:00:00+05:30">3 November 2026</time><span>7 min read</span><span>Software engineering</span></p>
+    <h3><a href="../../writing/rust-local-ai-memory-management/">Rust manages memory. Just not the memory I needed.</a></h3>
+    <p>Two AI models, one 8 GB graphics card, and a compiler that cannot see either of them.</p>
+  </div>
+</article><article class="card rv" data-tags="Machine learning|Data">
+  <div class="thumb"><img src="../../writing/img/ncaa-predictor-dashboard.webp" alt="" width="1400" height="638" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <p class="meta"><time datetime="2026-09-29">29 September 2026</time><span>4 min read</span><span>Machine learning · Data</span></p>
+    <h3><a href="../../writing/data-leakage-basketball-model/">My basketball model scored 0.97 AUC. It was cheating.</a></h3>
+    <p>When a result looks too good, suspect a leak before you suspect genius.</p>
+  </div>
+</article>
+  </div>
+</section>
+</main>
+<footer><div class="wrap">
+  <span>© 2026 Bhargavaram Krishnapur · <a href="../../">Portfolio</a> · <a href="../">Chronicles</a> · <a href="../feed.xml">RSS</a></span>
+  <span>Art: public domain (CC0), Cleveland Museum of Art and The Metropolitan Museum of Art</span>
+</div></footer>
+<dialog class="lightbox" id="lightbox" aria-label="Image"><img id="lightbox-img" src="" alt=""></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="../blog.js"></script>
+</body>
+</html>
