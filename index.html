@@ -1395,15 +1395,15 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
   // Every painting slowly zooms and rises with the whole page
   if (!lite) gsap.fromTo(paintings, { scale: 1, yPercent: 2 }, {
     scale: 1.12, yPercent: -3, ease: "none",
-    scrollTrigger: { trigger: document.body, start: "top top", end: "bottom bottom", scrub: 1.2 }
+    scrollTrigger: { trigger: document.body, start: "top top", end: "max", scrub: 1.2 }
   });
-  gsap.to(".fog.f1", { yPercent: -40, ease: "none", scrollTrigger: { trigger: document.body, start: "top top", end: "bottom bottom", scrub: true } });
-  gsap.to(".fog.f2", { yPercent: 30, ease: "none", scrollTrigger: { trigger: document.body, start: "top top", end: "bottom bottom", scrub: true } });
+  gsap.to(".fog.f1", { yPercent: -40, ease: "none", scrollTrigger: { trigger: document.body, start: "top top", end: "max", scrub: true } });
+  gsap.to(".fog.f2", { yPercent: 30, ease: "none", scrollTrigger: { trigger: document.body, start: "top top", end: "max", scrub: true } });
 
   // Astrolabe turns with the scroll
   var astroRing = $("#astro-ring"), astroProg = $("#astro-progress");
   ScrollTrigger.create({
-    trigger: document.body, start: "top top", end: "bottom bottom",
+    trigger: document.body, start: "top top", end: "max",
     onUpdate: function (self) {
       gsap.set(astroRing, { rotation: self.progress * 720, transformOrigin: "23px 23px" });
       astroProg.style.strokeDashoffset = (94.25 * (1 - self.progress)).toFixed(2);
@@ -1720,6 +1720,7 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
   });
 
   // Current chapter = the section under the 55% line of the viewport
+  // end "max": "bottom bottom" misses the height that the pinned hall adds, so the last chapters never fired
   var chapterIds = ["top", "oath", "work", "experience", "recognition", "photos", "about", "chronicles", "contact", "colophon"];
   function detectChapter() {
     var line = window.innerHeight * 0.55;
@@ -1729,7 +1730,7 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
       if (r.top <= line && r.bottom > line) { setChapter(chapterIds[i] === "colophon" ? "contact" : chapterIds[i]); return; }
     }
   }
-  ScrollTrigger.create({ trigger: document.body, start: "top top", end: "bottom bottom", onUpdate: detectChapter });
+  ScrollTrigger.create({ trigger: document.body, start: "top top", end: "max", onUpdate: detectChapter });
   detectChapter();
   ScrollTrigger.sort();
 
