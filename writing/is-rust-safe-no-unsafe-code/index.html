@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Is Rust safe? My app has no unsafe code, and a file could crash it</title>
+<meta name="description" content="I banned unsafe code from a 35,000-line Rust app. Then one library bug meant a crafted chat file could crash it. I tested it: 17 KB was enough, and catch_unwind did not help.">
+<meta name="author" content="Bhargavaram Krishnapur">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://codex-crusader.github.io/writing/is-rust-safe-no-unsafe-code/">
+<meta name="theme-color" content="#0A0806">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-96x96.png" type="image/png" sizes="96x96">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="alternate" type="application/rss+xml" title="The Chronicles" href="https://codex-crusader.github.io/writing/feed.xml">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Bhargavaram Krishnapur">
+<meta property="og:title" content="Is Rust safe? My app has no unsafe code, and a file could crash it">
+<meta property="og:description" content="I banned unsafe code from a 35,000-line Rust app. Then one library bug meant a crafted chat file could crash it. I tested it: 17 KB was enough, and catch_unwind did not help.">
+<meta property="og:url" content="https://codex-crusader.github.io/writing/is-rust-safe-no-unsafe-code/">
+<meta property="og:image" content="https://codex-crusader.github.io/writing/og/is-rust-safe-no-unsafe-code.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="My Rust app has no unsafe code. A chat file could still crash it.">
+<meta property="og:locale" content="en_IN">
+<meta property="article:published_time" content="2026-12-28T12:00:00+05:30">
+<meta property="article:modified_time" content="2026-12-28T12:00:00+05:30">
+<meta property="article:author" content="https://codex-crusader.github.io/">
+<meta property="article:section" content="Software engineering">
+<meta property="article:tag" content="Rust"><meta property="article:tag" content="unsafe"><meta property="article:tag" content="memory safety"><meta property="article:tag" content="RustSec"><meta property="article:tag" content="serde_json">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Is Rust safe? My app has no unsafe code, and a file could crash it">
+<meta name="twitter:description" content="I banned unsafe code from a 35,000-line Rust app. Then one library bug meant a crafted chat file could crash it. I tested it: 17 KB was enough, and catch_unwind did not help.">
+<meta name="twitter:image" content="https://codex-crusader.github.io/writing/og/is-rust-safe-no-unsafe-code.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap">
+<link rel="stylesheet" href="../blog.css">
+<link rel="preload" as="image" href="../../art/stage/ruins.webp">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BlogPosting", "@id": "https://codex-crusader.github.io/writing/is-rust-safe-no-unsafe-code/#post", "headline": "My Rust app has no unsafe code. A chat file could still crash it.", "name": "Is Rust safe? My app has no unsafe code, and a file could crash it", "description": "I banned unsafe code from a 35,000-line Rust app. Then one library bug meant a crafted chat file could crash it. I tested it: 17 KB was enough, and catch_unwind did not help.", "url": "https://codex-crusader.github.io/writing/is-rust-safe-no-unsafe-code/", "mainEntityOfPage": "https://codex-crusader.github.io/writing/is-rust-safe-no-unsafe-code/", "image": ["https://codex-crusader.github.io/writing/og/is-rust-safe-no-unsafe-code.jpg"], "datePublished": "2026-12-28T12:00:00+05:30", "dateModified": "2026-12-28T12:00:00+05:30", "author": {"@type": "Person", "@id": "https://codex-crusader.github.io/#person", "name": "Bhargavaram Krishnapur", "url": "https://codex-crusader.github.io/"}, "publisher": {"@type": "Person", "@id": "https://codex-crusader.github.io/#person", "name": "Bhargavaram Krishnapur", "url": "https://codex-crusader.github.io/"}, "inLanguage": "en", "wordCount": 878, "keywords": "Rust, is Rust safe, unsafe, forbid unsafe_code, memory safety, stack overflow, serde_json, RustSec, cargo-deny, SQLite", "articleSection": "Software engineering", "isPartOf": {"@type": "Blog", "@id": "https://codex-crusader.github.io/writing/#blog", "name": "The Chronicles", "url": "https://codex-crusader.github.io/writing/"}, "about": [{"@type": "SoftwareSourceCode", "name": "Unstrung", "codeRepository": "https://github.com/Codex-Crusader/unstrung", "programmingLanguage": ["Rust", "TypeScript"], "description": "A desktop app for roleplay chat with AI characters. The chat and the pictures run on your own PC."}]}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Bhargavaram Krishnapur", "item": "https://codex-crusader.github.io/"}, {"@type": "ListItem", "position": 2, "name": "The Chronicles", "item": "https://codex-crusader.github.io/writing/"}, {"@type": "ListItem", "position": 3, "name": "My Rust app has no unsafe code. A chat file could still crash it.", "item": "https://codex-crusader.github.io/writing/is-rust-safe-no-unsafe-code/"}]}]}</script>
+<script>/* a crawler sends this fake referrer, do not count it */if(/^https?:\/\/(www\.)?aocr\.org(\/|$)/.test(document.referrer))window.goatcounter={no_onload:true}</script>
+<script data-goatcounter="https://codex-crusader.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" aria-hidden="true"><b></b></div>
+<header class="bar">
+  <a class="sigil" href="../../" aria-label="Bhargavaram Krishnapur, home"><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M22 2 42 22 22 42 2 22Z" fill="rgba(20,15,10,.8)" stroke="#D6A553" stroke-width="1.5"/><path d="M22 7 37 22 22 37 7 22Z" fill="none" stroke="#D6A553" stroke-width=".8" opacity=".6"/></svg><b>BK</b></a>
+  <nav aria-label="Site">
+    <a href="../../">Home</a>
+    <a class="opt" href="../../#work">Projects</a>
+    <a href="../" aria-current="page">Chronicles</a>
+    <a class="opt" href="../../#about">About</a>
+    <a href="../../#contact">Contact</a>
+  </nav>
+</header>
+<main id="main">
+<article>
+  <header class="hero">
+    <div class="bg" aria-hidden="true"><img src="../../art/stage/ruins.webp" alt="" width="2000" height="1607" fetchpriority="high"></div>
+    <canvas aria-hidden="true"></canvas>
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="../../">Home</a><span aria-hidden="true">/</span><a href="../">Chronicles</a></nav>
+      <h1>My Rust app has no unsafe code. A chat file could still crash it.</h1>
+      <p class="dek">Rust promised to protect my memory. It said nothing about staying alive.</p>
+      <p class="meta"><span>By <a href="../../#about">Bhargavaram Krishnapur</a></span><time datetime="2026-12-28T12:00:00+05:30">28 December 2026</time><span>4 min read</span><a class="tag" href="../?tag=Software engineering">Software engineering</a></p>
+    </div>
+    <p class="painting-credit">Painting: John Martin, <a href="https://clevelandart.org/art/1981.13">Ruins of an Ancient City</a>, c. 1810–20. Cleveland Museum of Art, CC0.</p>
+  </header>
+  <div class="wrap article-grid">
+    <div class="prose">
+<h2 id="one-line-that-bans-unsafe">One line that bans unsafe</h2>
+<p>My first Rust app ended up with 54 unsafe blocks, and I <a href="../i-hate-rust/">complained about it at length</a>. So the second one, Unstrung, got a rule in its Cargo.toml:</p>
+<p><code>unsafe_code = "forbid"</code></p>
+<p>That is the strict setting. No module can switch it back off. The app is now about 35,000 lines of Rust, and there is no unsafe block in any of them. I was a bit smug about this.</p>
+<p>In December I had to publish this line in the changelog: a character card or a chat file that someone made for this purpose could crash Unstrung when you imported it.</p>
+<h2 id="the-file-that-kills-the-app">The file that kills the app</h2>
+<p>Unstrung imports chats and characters as JSON, and serde_json reads them. It is the JSON library that most of Rust uses. It also has a guard for this exact attack: JSON nested more than 128 levels deep is refused, because every level uses some stack, and the stack is small.</p>
+<p><a href="https://rustsec.org/advisories/RUSTSEC-2026-0650.html">RUSTSEC-2026-0650</a> is a way around that guard. With one optional feature turned on, a crafted file can hide more JSON inside a string, and the depth counter starts again for each layer. I never turned that feature on. Tauri, the app shell I build on, did.</p>
+<p>I wanted to see it, so I built a tiny test program with the old version. It forbids unsafe code too. All it does is read one JSON text.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>serde_json</th><th>Size of the file</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td>1.0.154</td><td>13 KB, 25 layers</td><td>Reads it</td></tr>
+<tr><td>1.0.154</td><td>17 KB, 30 layers</td><td>"thread 'main' has overflowed its stack"</td></tr>
+<tr><td>1.0.157, the fix</td><td>127 KB, 100 layers</td><td>Reads it</td></tr>
+</tbody>
+</table></div>
+<p>Seventeen kilobytes. Unstrung does check the size of a card before it reads the JSON inside. The limit is 4 MB, because I was worried about big files. Nobody warned me about small ones.</p>
+<h2 id="you-cannot-catch-this-one">You cannot catch this one</h2>
+<p>A normal Rust panic is polite. It unwinds, you can stop it with <code>catch_unwind</code>, and you can write it to a log. Unstrung logs every panic, because an earlier one <a href="../rust-local-ai-memory-management/#the-crash-that-compiled">closed the app without a word</a>.</p>
+<p>A stack overflow is not a panic. My test wrapped the call in <code>catch_unwind</code>, and it made no difference. The process ends there. No error to handle, no log entry, no "this file is broken" message. The window is just gone.</p>
+<h2 id="so-is-rust-safe">So, is Rust safe?</h2>
+<p>Yes, and this is the annoying part. Rust kept its promise. "Memory safe" means that safe code does not read freed memory or write past the end of a buffer. When the stack ran out, Rust stopped the program before anything was corrupted. By its own definition, everything went well.</p>
+<p>The user has a different definition. They opened a file and the app disappeared.</p>
+<p class="lead-quote">Rust promises that your program will not do something undefined. Dying is well defined.</p>
+<h2 id="my-code-is-the-small-part">My code is the small part</h2>
+<p>The other thing I had wrong was the word "my". The rule covers the code I wrote. For Windows, Unstrung pulls in 392 other crates. I ran a rough text search over their source, and at least 226 of them have unsafe blocks.</p>
+<p>That is not a scandal. Somebody has to talk to Windows, and I would rather it was them. But "no unsafe code" is a sentence about my folder, not about the program you install.</p>
+<p>And one part is not Rust at all. The chats live in SQLite, which is C. In November, RUSTSEC-2026-0459 said that SQLite can return old memory when it opens a crafted database next to a crafted log file. That is the classic kind of bug that Rust exists to prevent, sitting inside my Rust app. No fixed build of the encrypted version existed yet. Unstrung opens only database files that it wrote itself, so I accepted the risk and wrote the reason next to the exception.</p>
+<h2 id="what-actually-helped">What actually helped</h2>
+<p>Not the compiler. It was a boring check that runs on every change and once a week, and fails when a crate has a known advisory. In December it gave me these:</p>
+<figure class="fig rv"><div class="frame plain"><ol class="steps"><li><b>url</b><span>Stack overflow on nested blob: addresses. I found no way to reach it.</span></li><li><b>cookie</b><span>Weak encryption after a process forks. I found no way to reach it.</span></li><li class="key"><b>serde_json</b><span>Stack overflow on crafted JSON. A shared file could reach it.</span></li></ol></div><figcaption>Three advisories in December 2026. Two of the three are stack overflows in plain, popular Rust libraries.</figcaption></figure>
+<p>All three were updated. The one that mattered is fixed in Unstrung 0.4.3, which now refuses the file.</p>
+<p>So this is what I would tell myself in October:</p>
+<ul>
+<li>Keep <code>forbid</code>. It is one line, and it removes a whole class of bugs from your own code.</li>
+<li>Run cargo-deny or cargo-audit on a schedule, not only when you push. Advisories do not wait for your commits.</li>
+<li>Treat every imported file as hostile, also the small ones.</li>
+<li>When you accept an advisory, write down why, and what would change your mind.</li>
+</ul>
+<h2 id="do-i-still-hate-it">Do I still hate it?</h2>
+<p>Yes, but I have to be fair. In C++, I would worry about the same crash, and also about everything Rust has already ruled out. Rust took away the worst bugs and left me with the embarrassing ones.</p>
+<p>It is a good deal. I just wish it was not so pleased about it.</p>
+    </div>
+    <aside class="toc" aria-label="In this chronicle">
+      <h2>In this chronicle</h2>
+      <ol><li><a href="#one-line-that-bans-unsafe">One line that bans unsafe</a></li><li><a href="#the-file-that-kills-the-app">The file that kills the app</a></li><li><a href="#you-cannot-catch-this-one">You cannot catch this one</a></li><li><a href="#so-is-rust-safe">So, is Rust safe?</a></li><li><a href="#my-code-is-the-small-part">My code is the small part</a></li><li><a href="#what-actually-helped">What actually helped</a></li><li><a href="#do-i-still-hate-it">Do I still hate it?</a></li></ol>
+      <div class="share"><button class="btn" type="button" data-copy-link="https://codex-crusader.github.io/writing/is-rust-safe-no-unsafe-code/">Copy link</button><a class="btn" href="../">All chronicles</a></div>
+    </aside>
+  </div>
+  <div class="wrap"><div class="endmatter">
+    <section class="panel rv" aria-labelledby="work-h"><h2 id="work-h">The work this is about</h2><ul class="work-list"><li><img src="../../writing/img/unstrung-logo.webp" alt="" width="64" height="64" loading="lazy"><div><b><a href="https://github.com/Codex-Crusader/unstrung">Unstrung</a></b><span>A desktop app for roleplay chat with AI characters. The chat model, the pictures and the memory all run on your own PC. Rust, Tauri and React.</span></div></li></ul></section>
+    <section class="panel author rv" aria-label="About the author">
+      <img src="../../photos/at-vijaybhoomi-university.webp" alt="Bhargavaram Krishnapur" width="88" height="88" loading="lazy">
+      <div><b>Bhargavaram Krishnapur</b><p>Computer science student at Vijaybhoomi University and founder of The Pulse Engine. I build local-first, open-source tools. <a href="../../">See the portfolio</a> or <a href="https://github.com/Codex-Crusader">GitHub</a>.</p><p class="reach">Want to talk about this post? Email <a href="mailto:bhargavaramkrishnapur@gmail.com">bhargavaramkrishnapur@<wbr>gmail.com</a> or open the <a href="../../bhargavaram-krishnapur-resume.pdf" target="_blank" rel="noopener">résumé (PDF)</a>.</p></div>
+    </section>
+  </div></div>
+</article>
+<section class="wrap section" aria-labelledby="next-h">
+  <div class="section-head"><h2 id="next-h">Read next</h2><a class="btn" href="../">All chronicles</a></div>
+  <div class="cards two">
+<article class="card rv" data-tags="Software engineering">
+  <div class="thumb"><img src="../../writing/img/t-rustable-editor.webp" alt="" width="809" height="551" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <p class="meta"><time datetime="2026-10-22T14:00:00+05:30">22 October 2026</time><span>5 min read</span><span>Software engineering</span></p>
+    <h3><a href="../../writing/i-hate-rust/">I learned something new about myself. I hate Rust.</a></h3>
+    <p>I hate it more than C++. I did not think that was possible.</p>
+  </div>
+</article><article class="card rv" data-tags="Software engineering">
+  <div class="thumb"><img src="../../writing/img/unstrung-memory-panel.webp" alt="" width="960" height="663" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <p class="meta"><time datetime="2026-11-03T16:00:00+05:30">3 November 2026</time><span>7 min read</span><span>Software engineering</span></p>
+    <h3><a href="../../writing/rust-local-ai-memory-management/">Rust manages memory. Just not the memory I needed.</a></h3>
+    <p>Two AI models, one 8 GB graphics card, and a compiler that cannot see either of them.</p>
+  </div>
+</article>
+  </div>
+</section>
+</main>
+<footer><div class="wrap">
+  <span>© 2026 Bhargavaram Krishnapur · <a href="../../">Portfolio</a> · <a href="../">Chronicles</a> · <a href="../feed.xml">RSS</a></span>
+  <span>Art: public domain (CC0), Cleveland Museum of Art and The Metropolitan Museum of Art</span>
+</div></footer>
+<dialog class="lightbox" id="lightbox" aria-label="Image"><img id="lightbox-img" src="" alt=""></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="../blog.js"></script>
+</body>
+</html>
